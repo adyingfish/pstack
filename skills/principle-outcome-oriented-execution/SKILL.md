@@ -1,21 +1,21 @@
 ---
 name: principle-outcome-oriented-execution
-description: "Apply during planned rewrites and migrations with explicit phase boundaries. Converge on the target architecture; don't preserve smooth intermediate states with throwaway compatibility code."
+description: '适用于有明确阶段的计划重写和迁移。向最终架构收敛，清理中间阶段的临时兼容逻辑。'
 disable-model-invocation: true
 ---
 
-# Outcome-Oriented Execution
+# 结果导向执行
 
-Optimize for the intended, verifiable end state rather than preserving smooth intermediate states.
+优化目标可验证的最终状态，而非保持平稳的中间状态。
 
-**Why:** Keeping every intermediate step fully stable often creates temporary compatibility code that becomes long-lived debt. Converge on the target architecture and prove correctness at explicit verification boundaries.
+**为什么：**保持每个中间步骤完全稳定往往会生成临时的兼容代码，这会变成长期的负担。聚焦于目标架构，并在明确的验证边界处证明正确性。
 
-**Core rule:**
-- Prioritize end-state integrity over transitional stability
-- Intermediate breakage is acceptable when it is planned, scoped, and reversible
+**核心规则:**
+- 将最终状态的完整性置于过渡稳定性之上
+- 当计划、规划明确且可撤销时，中等程度的损坏是可以接受的。
 
-**Guardrails:**
-- Use this for planned rewrites and migrations with explicit phase boundaries
-- Declare where temporary breakage is acceptable
-- Keep high-signal checks for actively touched areas while migrating
-- Require full static and runtime verification at plan completion
+**护栏：**
+- 用于具有明确阶段边界的计划性重写和迁移。
+- 声明哪些临时损坏是可以接受的
+- 在迁移过程中，对实际接触到的区域保持高信号检查。
+- 在计划完成时要求进行完全的静态和运行时验证。

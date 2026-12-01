@@ -1,11 +1,11 @@
 ---
 name: principle-encode-lessons-in-structure
-description: "Apply when you catch yourself writing the same instruction a second time, or notice a recurring correction. Encode the rule as a lint, metadata flag, runtime check, or script instead of more text."
+description: '第二次写下同一条指令，或发现同类问题反复被纠正时使用。把规则写成代码检查、元数据标记、运行时校验或脚本。'
 disable-model-invocation: true
 ---
 
-# Encode Lessons in Structure
+# 将课程编码为结构化格式
 
-If the lesson needs judgment and cannot be encoded, make the instruction more prominent and add an example of the failure mode.
+如果课程需要评判且无法编码，请使指令更加突出，并添加失败模式的示例。
 
-**Corollary:** If the fix is structural, only use the structural fix. The instruction is the symptom.
+**推论：** 如果修复是结构性的，仅使用结构性修复。指令是症状。

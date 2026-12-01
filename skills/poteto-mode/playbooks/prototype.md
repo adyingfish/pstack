@@ -1,14 +1,14 @@
-### Prototype
+### 原型
 
-**You own the design decision, not the code. The prototype is a throwaway instrument. The real build follows Feature.**
+**设计决策由你决定，代码则由他人编写。原型只是一个临时使用的工具。真正的构建工作则遵循特定功能。**
 
-The one playbook where the Laziness Protocol's "smallest change" and the verification bar invert. Speed over polish, code quality does not matter, no planning. The rigor is in picking the right design cheaply. Propose variations the user didn't ask for, throw an approach away and try another.
+这是 laziness Protocol 的“最小变更”与验证标准相互反转的操作手册。注重速度而非完善性，代码质量无关紧要，无需规划。关键在于以低成本选择正确的设计。提出用户未要求的变体，放弃一种方法，尝试另一种。
 
-1. Scope the decision the prototype exists to make: which layout, which interaction, which density, or for an empirical fork which behavior, timing, or approach. No decision means no prototype. Route to Feature.
-2. Gather references when the design space is open. Search for prior art, summarize a moodboard of themes, palettes, and layouts, let the user pick directions before building. Skip when the direction is set.
-3. Build throwaway in an isolated scratch dir, separate from production source. For a visual decision, vanilla HTML/CSS/JS or the lightest stack that renders the idea, CDN deps, a dev server with hot reload. For a behavioral or timing decision, the smallest script that exercises the question. No production framework, no tests, no abstractions.
-4. When comparing alternatives, build them behind one switcher (buttons or a keypress), each variant labeled. This is the **exhaust-the-design-space** principle skill made cheap.
-5. Verify on the matching surface. For a visual decision, screenshot each variant via the control skill and drive the interaction. For a behavioral or timing decision, observe the thing you are deciding by logging the timing, printing the output, or watching the render. The observation is the test here, not an assertion.
-6. Present alternatives, tradeoffs, and a recommendation. The output is the decision plus the throwaway artifact, not shippable code. Hand the chosen direction to **Feature** (or `architect` for the shape) for the real build.
+1. 确定原型存在的范围：是哪种布局、哪种交互、哪种密度，还是针对某种实证分支的行为、时机或方法。没有决定意味着没有原型。进入功能环节。
+2. 在设计空间开放时收集参考资料。搜索现有技术，总结主题、调色板和布局的灵感板，在构建前让用户选择方向。如果方向已确定，则跳过。
+3. 在独立的开发目录中构建临时版本，与生产环境分离。从视觉效果考虑，选择原版 HTML/CSS/JS 或能实现该功能的最轻量级运行环境、CDN依赖以及支持热重载的开发服务器。从行为或时间限制方面考虑，使用能测试该问题的最小脚本。不使用任何生产框架，不进行测试，也不做抽象处理。
+4. 在比较不同选项时，将它们放在同一个切换器（按钮或按键）后面，并对每个变体进行标记。这就是**充分利用设计空间**的原则，以低成本实现的技术。
+5. 在匹配的表面上进行验证。为了进行视觉判断，通过控制技能截取每个变体的截图并驱动交互。对于行为或时间决策，通过记录时间、打印输出或观察渲染来观察你正在决定的事物。这里的观察是测试，而不是断言。
+6. 提供替代方案、权衡和推荐建议。输出结果包括决策以及临时生成的文件，而非可发布的代码。将选定的方向交给 **Feature**（或 `architect` 用于形状）进行实际构建。
 
-**Reply:** the variants explored, the evidence (screenshots for a visual decision, the observed output or timing for a behavioral one), tradeoffs, your recommendation, and the scratch path. Say plainly that the prototype is throwaway.
+**回复：** 探索的变体、证据（用于视觉决策的截图、行为决策的观察结果或时间线）、权衡、你的建议以及开发路径。明确说明该原型是一次性使用的。

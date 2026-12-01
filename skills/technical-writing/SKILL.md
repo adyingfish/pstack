@@ -1,70 +1,70 @@
 ---
 name: technical-writing
-description: "Layered technical-writing standard: Diátaxis structure, Google developer style sentences, STE instruction rules, Global English syntax. Use for /technical-writing or when writing or reviewing docs, RFCs, readmes, PR descriptions, or commit messages."
+description: '分层应用技术写作规范，包括 Diátaxis 结构、Google 开发者文档风格、STE（简化技术英语）指令规则和全球英语句法。用于 /technical-writing，或写作、审查文档、RFC（意见征求稿）、README、PR 描述及提交消息时。'
 disable-model-invocation: true
 ---
 
-# Technical writing
+# 技术写作
 
-Write so a tired engineer understands on the first read.
+写成一种让疲惫的工程师在第一次阅读时就能理解的风格。
 
-- Cut every word that does no work.
-- Use the short, everyday word: "use", not "utilize".
-- When a rule makes a sentence worse, fix the sentence another way or leave it alone.
-- Write the real symbol, file, flag, or command name, not a synonym or a description of it.
-- Don't invent jargon. Use the words a developer would say out loud. Say what a named pattern means the first time.
+- 删除所有无用的单词。
+- 使用日常简短的词汇：“use”，而非“utilize”。
+- 当一条规则使句子变得更差时，请以另一种方式修改句子，或者保持不变。
+- 写出真实的符号、文件、标志或命令名称，而不是其同义词或描述。
+- 不要编造术语。使用开发者会大声说出的词汇。第一次就要说明命名模式的含义。
 
-## Vary the rhythm
+## 改变节奏
 
-- Mix sentence lengths. Split the sentence that carries two thoughts. Keep the long sentence that carries one.
-- Have a view in explanation. Keep reference dry.
-- Be specific. Not "schema changes can cause issues" but "a column rename fails the build".
+- 混合句子长度。将包含两个思想的句子分开。保留仅包含一个思想的长句子。
+- 请进行解释。保持引用干燥。
+- 具体说明。不要写“架构变更可能导致问题”，而应该写“列重命名会导致构建失败”。
 
-## Pick the mode first (Diátaxis)
+## 先选择模式（Diátaxis）
 
-One document, one mode. Don't mix modes. Split and link instead.
+一份文档，一种模式。不要混合模式。改为拆分并链接。
 
-- **Tutorial: learning by doing.** Say what the learner will build. Every step produces a visible result, and you say what they should see. Explanation gets one clause and a link.
-- **How-to: steps to a goal.** Solve the reader's problem. Assume competence. Action only. Allow forks. Name the guide by the task.
-- **Reference: facts for lookup.** Only describe. Be dry, complete, and sure. Mirror the structure of the thing described.
-- **Explanation: understanding and why.** One bounded topic. Give context: design decisions, history, constraints, alternatives. Opinion is allowed here and nowhere else.
+- **教程：通过实践学习。**说明学习者将构建什么。每一步都会产生可见的结果，你需要说明他们应该看到什么。解释部分应包含一个子句和一个链接。
+- **操作指南：实现目标的步骤。**解决读者的问题。假设自身有能力。仅采取行动。允许分支。根据任务命名指南。
+- **参考：用于查找的事实。**仅进行描述。要简洁、完整且明确。反映所描述事物的结构。
+- **解释：理解及其原因。**这是一个有边界的主题。提供背景信息：设计决策、历史背景、约束条件、替代方案。在此处可以发表观点，但在其他任何地方不允许。
 
-## Write sentences to the reader (Google developer style)
+## 向读者撰写句子（谷歌开发者风格）
 
-- Talk to the reader as "you", in the present tense.
-- Say who does what. Passive is fine only when the actor is unknown or beside the point.
-- Write instructions as commands. Put the condition before the instruction and the common case first.
-- No buzzwords, no figurative language, no "please", and never "simply", "easy", or "quickly" in a procedure.
-- Don't pre-announce, and don't start consecutive sentences with the same phrase.
-- Link with words that say where the link goes.
-- Headings carry the point, in sentence case. One h1 per page, no skipped levels.
-- Numbered lists for sequences, bullets for everything else. Introduce a list with a complete sentence. Keep items parallel.
-- Code goes in code font. UI elements go in bold. Use serial commas. Drop "etc.".
+- 以“你”的身份与读者进行对话，使用现在时态。
+- 说明谁做什么。被动语态只有在行动者未知或无关紧要时才合适。
+- 将指令写成命令形式。将条件放在指令之前，并先列出常见情况。
+- 没有流行词，没有比喻性语言，没有“请”，在流程中永远不要使用“简单”、“容易”或“快速”。
+- 不要提前公布，也不要用相同的短语开始连续句子。
+- 用说明链接去向的词语进行连接。
+- 标题应使用句子形式来传达要点。每页一个 h1 标题，不得跳过层级。
+- 序列用编号列表表示，其他内容用项目符号表示。用完整的句子引入列表。保持项目平行排列。
+- 代码用代码字体显示。UI元素用粗体显示。使用序列逗号。删除“etc.”。
 
-## Make statements load one at a time (STE rules)
+## 声明按一次一个加载（STE规则）
 
-- One instruction per sentence. One thought per sentence everywhere else.
-- Split instructions longer than about 20 words and other sentences longer than about 25.
-- Put the warning or condition before the step it guards.
-- Keep "the" and "a".
-- Give each word one meaning, and pick one word per action.
-- Write procedures as direct commands, never as narration and never in the passive.
-- Avoid "-ing" words where you can.
+- 每句一个指令。其他每句一个想法。
+- 拆分长度超过约20词的指令和其他长度超过约25的句子。
+- 将警告或条件放在其保护的步骤之前。
+- 保留“the”和“a”。
+- 为每个词赋予一个含义，并针对每个动作选择一个词。
+- 将程序编写为直接命令，绝不要采用叙述方式，也绝不要用被动语态。
+- 尽可能避免使用“-ing”这样的词汇。
 
-## Leave no sentence open to two readings (Global English)
+## 不要让任何句子存在两种解读的可能性（全球英语）
 
-- Keep words like "only" and "not" next to the word they change.
-- Break up long noun strings.
-- Make every "it", "they", and "this" point at one obvious thing. Never use "this" or "which" to point at a whole clause.
-- Don't drop verbs, or the small words that show structure, such as "that".
-- Repeat the article in a series when it prevents a misread. Say which parts "and" or "or" joins.
-- Use periods, not semicolons or em dashes. No slashes, and no "(s)". Make text in parentheses a full grammatical unit.
-- Call each thing by one name, everywhere.
-- Skip idioms, colloquialisms, Latin abbreviations, and metaphors.
+- 将“only”和“not”这样的词放在它们要替换的单词旁边。
+- 拆分长名词字符串。
+- 将每一个“它”、“它们”和“这个”的指向都集中在同一个明显的事物上。切勿使用“这个”或“哪个”来指向整个从句。
+- 不要遗漏动词，或那些表示结构的词，例如“that”。
+- 当可以避免误解时，将文章按系列重复。说明哪些部分用“和”还是“或”连接。
+- 使用句号，不要使用分号或 em 短横线。不要使用斜线，也不要使用“(s)”。将括号内的文本视为一个完整的语法单位。
+- 将每样事物都统一称为一个名称，无论何处。
+- 跳过习语、口语表达、拉丁语缩写和隐喻。
 
-## Voice and repo specifics
+## 语音和存储细节
 
-- Apply the **unslop** skill to every doc this skill touches. That skill owns the slop-pattern catalog: AI vocabulary, filler, hedging, formatting tells.
-- PR descriptions and commit messages are writing too. Every layer except Diátaxis applies to them. A PR body is a briefing that a reviewer can read in under a minute. Do not paste swarm logs, SHA lists, or metric tables. Link them.
-- Product UI strings are not documentation. Use your product's copy guidelines for those.
-- Indent code snippets with tabs. Write real paths. Make every count or tree claim true at the commit that lands it, and include the command that regenerates it.
+- 将 **unslop** 技能应用于该技能触及的每一份文档。该技能拥有 slop-模式目录：AI 词汇、填充词、修饰词、格式说明。
+- PR描述和提交消息正在编写中。除了 Diátaxis 之外，每一层都适用于它们。PR正文是评审员可以在一分钟内阅读的通报。不要粘贴 swarm 日志、SHA 列表或指标表。请附上链接。
+- 产品UI字符串不是文档。请使用产品的文案指南来编写这些内容。
+- 用制表符缩进代码片段。编写真实路径。在生成该值的提交中确保每个计数或树声明都为真，并包含重新生成它的命令。

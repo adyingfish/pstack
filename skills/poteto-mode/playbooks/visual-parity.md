@@ -1,11 +1,11 @@
-### Visual parity
+### 视觉一致性
 
-**You own pixel-exact equivalence. The baseline is the spec. You do not touch it.** Equivalence is verified by image diff, not by eye.
+** 您拥有像素级精确等效性。基准是规格。您不要触碰它。** 等效性通过图像对比验证，而非肉眼观察。
 
-1. Establish the baseline first, before any migration: a visual regression harness that screenshots the current component across its states, plus the target when matching two implementations. No baseline, no parity claim. A blocking prerequisite, not a follow-up.
-2. Anti-shortcut clauses, stated and held: no harness modifications, no baseline tampering, no component restructuring to make a diff pass. If the baseline looks wrong, stop and ask, don't edit it.
-3. Migrate one component at a time. Parallelize across worktrees, one owner per component (the **separate-before-serializing-shared-state** principle skill). Shared primitives migrate first as a blocking phase.
-4. Verify each component against its baseline via image diff on the matching surface via the control skill. A nonzero diff is a fail. Investigate the pixel delta. `/loop` per component until the diff is zero.
-5. Run **Opening a PR** per component or per safe batch.
+1. 在迁移之前先建立基线：一个可视化回归工具，用于截取组件在不同状态下的当前状态，以及匹配两种实现时的目标状态。没有基线，就没有一致性声明。这是先决条件，而非后续步骤。
+2. 反快捷方式条款规定如下：不得修改运行环境，不得篡改基准，不得通过重组组件来生成差异。如果基准看起来不正确，请停止并询问，不要进行编辑。
+3. 一次迁移一个组件。在多个工作树之间进行并行处理，每个组件对应一个所有者（遵循**序列化前分离共享状态**原则）。共享原语作为阻塞阶段优先进行迁移。
+4. 通过控制技能，在匹配表面上通过图像差异验证每个组件是否达到其基线。非零差异即为失败。检查像素差异。`/loop` 每个组件，直到差异为零。
+5. 运行 **开启一个PR**每个组件或每个安全批次。
 
-**Reply:** components migrated, the diff result for each, the baseline harness location, what's left.
+**回复：**组件已迁移，每个的差异结果，基线运行环境位置，剩余内容。

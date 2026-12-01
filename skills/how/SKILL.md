@@ -1,21 +1,21 @@
 ---
 name: how
-description: "Use for \"how does X work\", code walkthroughs before changing something, and placement / ownership / layering questions (\"where should this live\", \"which package owns this\", \"is this the right layer\"). Explains subsystem architecture, runtime flow, onboarding mental models. Use why for motivation."
+description: '解释子系统的架构、运行流程及入门时需要理解的概念。适用于询问某部分如何运行、修改前梳理代码，以及组件放在哪里、归哪个包所有、层级是否合适等问题。设计动机交给 why。'
 disable-model-invocation: true
 ---
 
-# How
+# 如何
 
-Explore the codebase to answer "how does X work?" questions.
+探索代码库以回答“X 是如何工作的？”这类问题。
 
-If the scope is ambiguous, state your interpretation and explore. The user can redirect.
+如果范围不明确，请说明您的解释并展开讨论。用户可以重定向。
 
-## 1. Explain
+## 1. 解释
 
-Spawn one read-only general-purpose subagent that explores and explains in one pass: `Task` with `subagent_type: generalPurpose` and `readonly: true` in Cursor, `Agent` in Claude Code (`subagent_type: general-purpose`), `task` in OpenCode (`subagent_type: general`), `spawn_agent` in Codex. If your harness has no subagent tool, as in Pi without an extension, do the exploring and writing yourself. Give it the user's question and this brief:
+启动一个只读的通用子代理，让它一次完成调查和解释。Cursor 用 `Task`，设置 `subagent_type: generalPurpose` 和 `readonly: true`。Claude Code 用 `Agent`（`subagent_type: general-purpose`），OpenCode 用 `task`（`subagent_type: general`），Codex 用 `spawn_agent`。如果当前环境没有子代理工具，例如没装扩展的 Pi，就自己调查并撰写解释。将用户问题和下面的任务说明一起交给子代理：
 
-> You are writing an architectural explanation for a senior engineer. Explore the codebase and write an explanation that a senior engineer unfamiliar with this area could read and walk away with a solid mental model. They should understand the architecture well enough to start working in it confidently. You have read-only access to the codebase.
+> 您正在为一位资深工程师撰写架构说明。请探索代码库，并撰写一份该领域不熟悉代码库的人能够阅读并从中获得清晰概念模型的内容。他们应该对架构有足够的了解，能够自信地开始工作。您只能读取代码库的内容。
 
-## 2. Present
+## 2. 现在
 
-Present the subagent's output. Light edits for clarity or context from the conversation are fine. Do not substantially rewrite it.
+提供子代理的输出。为了清晰或上下文的考虑进行轻微编辑即可，不要大幅重写。

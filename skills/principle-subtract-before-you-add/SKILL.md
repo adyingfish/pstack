@@ -1,18 +1,18 @@
 ---
 name: principle-subtract-before-you-add
-description: "Apply when sequencing an addition, refactor, or rewrite. Remove dead code, redundant validators, and stub references first, then build on the simpler base."
+description: '安排新增、重构或重写的顺序时使用。先删掉死代码、重复校验和空壳引用，再在简化后的基础上开发。'
 disable-model-invocation: true
 ---
 
-# Subtract Before You Add
+# 先减法后加法
 
-When evolving a system, remove complexity first, then build. Default to subtraction.
+在系统演进过程中，先消除复杂性，然后再构建。默认采用减法原则。
 
-Make simplification a continual investment. Leave the design slightly simpler and more capable behind the same or smaller surface than you found it.
+将简化作为持续的投资。在保持与初始设计相同或更小的表面积的情况下，让设计变得稍微简单且功能更强。
 
-- Sequence removal before construction
-- Cut before you polish (get to the minimum before investing in quality)
-- Design for observed usage, not speculative edge cases
-- No speculative validators, parsers, or guards beyond what the spec demands
-- Simplify prompts (remove redundant instructions, excessive templates)
-- When a reference has no novel content, delete it rather than leaving a stub
+- 施工前的序列移除
+- 先切割再抛光（在投资质量之前先达到最低标准）
+- 基于实际使用情况设计，而非推测的边缘情况
+- 不超出规范要求的投机性验证器、解析器或守卫。
+- 简化提示语（删除冗余指令和过多的模板）
+- 当参考内容没有新内容时，应将其删除，而不是留下空档。

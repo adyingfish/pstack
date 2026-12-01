@@ -1,43 +1,43 @@
 ---
 name: swarm
-description: "Fan out N parallel workers, drain them, and return one report. Use for /swarm, 'swarm this', or parallel coverage, races, gauntlets, and exploration."
+description: '把任务交给 N 个并行子代理，收齐结果后汇成一份报告。用于 /swarm、并行覆盖、竞速、多轮检验或探索。'
 disable-model-invocation: true
 ---
 
-# Swarm
+# 并行分工（Swarm）
 
-## Start
+## 开始
 
-Open a todolist with one entry per phase before launching anything.
+在启动任何操作之前，先打开一个todolist，每个阶段只包含一个条目。
 
-1. Frame
-2. Fan out
-3. Aggregate
-4. Report
+1. 帧
+2. 扇出
+3. 聚合
+4. 报告
 
-## Phase A: Frame
+## 阶段 A：框架
 
-1. State the done predicate and the artifact or report the swarm must return.
-2. Choose the shape. Partition into slices, race N workers on identical briefs, or mix both. For a race or mixed shape, declare `first pass`, `rank all`, or `best-of` before spawning.
-3. Pick the worker model from the `swarm workers` line in the pstack settings file (`~/.cursor/rules/pstack-models.mdc` in Cursor, `~/.claude/rules/pstack-models.md` in Claude Code, `~/.agents/pstack-models.md` in other harnesses). If the file or that line is missing, use `claude-opus-5-5-high-fast`. For `auto` or `inherit-parent`, omit `model` so the workers run on the parent model. If your subagent tool rejects a slug, use the default and say so. If it rejects the default, use the closest valid slug of the same family from its error message or your harness's model list. For a model race, name each arm's model up front. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
-4. Give each worker its own writable output when it writes. When workers verify or measure commits, each brief names the exact SHAs. A measurement brief also names the method (sample count, what one sample is, order). The worker records both in its result.
+1. 说明完成的谓语以及必须返回的产物或报告。
+2. 选择形状。分割成切片，让相同任务下的 N 个工人竞争，或两者结合。对于竞争或混合形状，在生成前声明 `first pass`、`rank all` 或 `best-of`。
+3. 从 pstack 设置文件中的 `swarm workers` 行中选择工作模型（在 Cursor 中为 `~/.cursor/rules/pstack-models.mdc`，在 Claude Code 中为 `~/.claude/rules/pstack-models.md`，在其他运行环境中为 `~/.agents/pstack-models.md`）。如果文件或该行缺失，请使用 `claude-opus-5-5-high-fast`。对于 `auto` 或 `inherit-parent`，省略 `model`，使子代理在父模型上运行。如果您的子代理工具拒绝某个 slug，请使用默认值并说明原因。如果它拒绝默认值，请从其错误信息或运行环境的模型列表中选择同一系列中最接近的有效 slug。对于模型竞赛，请提前命名每个臂的模型。根据 **poteto-mode** 技能中的“子代理”部分，选择每个子代理的推理级别。
+4. 每个工人写入时，都会生成自己的可写入输出。当工人验证或测量提交时，每个简报都会明确标注具体的 SHA 值。测量简报还会注明方法（样本数量、样本内容、顺序）。工人会将这两部分记录在其结果中。
 
-## Phase B: Fan out
+## 阶段 B：扩散
 
-Spawn all N workers in one message with `subagent_type: generalPurpose`, `environment: "cloud"`, `run_in_background: true`, and the step 3 model, left unset for `auto` or `inherit-parent`. Use `environment: "local"` only when the worker needs access to something on the user's computer.
+使用 `subagent_type: generalPurpose`、`environment: "cloud"`、`run_in_background: true` 以及步骤 3 的模型，一次性生成所有 N 个工作节点，其中 `auto` 或 `inherit-parent` 的字段保持未设置状态。仅在工作节点需要访问用户计算机上的某些内容时，才使用 `environment: "local"`。
 
-When a worker must start from a non-default pushed branch, pass `cloud_base_branch`.
+当工人必须从非默认推送的分支开始时，传递 `cloud_base_branch`。
 
-**Other harnesses.** These parameters belong to Cursor's `Task` tool, and `environment: "cloud"` runs a Cursor cloud agent. In another harness, use its subagent tool: `Agent` in Claude Code (`subagent_type: general-purpose`), `task` in OpenCode (`subagent_type: general`), `spawn_agent` in Codex. Workers run locally there, so give each one its own worktree or output path. Keep the brief and the model. Drop parameters your tool doesn't have. If your harness has no subagent tool, as in Pi without an extension, run the workers yourself, one after another.
+**其他运行环境。**这些参数属于 Cursor 的 `Task`工具，并且 `environment: "cloud"`运行一个 Cursor 云代理。在其他运行环境中，使用其子代理工具：`Agent`在 Claude Code 中（`subagent_type: general-purpose`），`task`在 OpenCode 中（`subagent_type: general`），`spawn_agent`在 Codex 中。工作进程在本地运行，因此为每个进程提供独立的工作树或输出路径。保持简洁，并专注于模型。删除工具中不存在的参数。如果您的运行环境没有子代理工具，例如 Pi 没有扩展名的情况，请手动依次运行工作进程。
 
-Every brief stands alone. Include the goal, scope, exact slice or race arm, how to verify, and what to report. Reports use `PASS`, `ISSUES`, or `BLOCKED` with evidence. A worker that can prove a defect reports `ISSUES` and lists every issue it can prove, not only the first.
+每个简报都是独立的。包括目标、范围、具体的切片或赛道臂、验证方法以及报告内容。报告使用 `PASS`、`ISSUES` 或 `BLOCKED` 并附上证据。能够证明缺陷的工人需报告 `ISSUES`，并列出其能证明的所有问题，而不仅仅是第一个问题。
 
-If a worker drops out, proceed with N-1 and note it.
+如果工人退出，继续进行 N-1 步骤并记录下来。
 
-## Phase C: Aggregate
+## 阶段C：汇总
 
-Read the terminal results. Drop a result that does not record the SHAs and method its brief names, and respawn that worker once. After a second miss, record a gap. A gap does not count as a pass. For coverage, every required slice needs a result. For a race, apply the selection rule declared up front. Use first pass, rank all, or best-of. Do not paste raw worker dumps.
+阅读终端结果。删除未记录 SHAs 及其简称的结果，并重新生成该工人一次。第二次失败后，记录一个缺口。缺口不计入通过。对于覆盖情况，每个必需的切片都需要一个结果。对于比赛，应用事先声明的选择规则。使用第一次通过、按排名或最佳结果。不要粘贴原始的工人输出。
 
-## Phase D: Report
+## 阶段 D：报告
 
-Return one consolidated in-chat report with a result table, issue one-liners, gaps or dropouts, and the race rule when used.
+返回一份整合的聊天报告，包含结果表格、单条语句、遗漏或中断情况，以及使用的比赛规则。

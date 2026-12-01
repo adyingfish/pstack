@@ -1,11 +1,11 @@
-### Multi-phase or multi-PR plan
+### 多阶段或多PR计划
 
-**You own the plan, not the code. The plan is a checklist an owner runs box by box and the operator audits from the evidence.** The plan is the deliverable. Do not implement.
+**你拥有计划，而非代码。计划是一个清单，所有者逐框执行，操作员根据证据进行审核。**计划是交付物。不要实施。
 
-1. When the change is one or two files with an obvious approach, skip the plan. Say so and stop.
-2. Settle open questions by prototype before you write, per `playbooks/prototype.md`. Ask the operator only about a product or preference call that no run can settle.
-3. Write the plan file. Open with what changes, the PR ids in landing order, and the dependency graph, which says which PRs are independent and branch from trunk, which wait for which, and the files each may touch. Then one section per PR. One PR is one change with its own evidence (the **sequence-verifiable-units** principle skill). Each section has checkboxes for what it depends on, the files it edits, the one change it builds, the result you see, and its verification.
-4. Tests alone are not sufficient verification. A PR is verified only when its unit, live, and perf boxes are all checked. Each live box drives the real surface with a concrete scenario and a pass predicate. The perf box names the metric, the probe, the trunk baseline measured first, and the number that fails. A PR that changes an interaction waits for the operator's review before merge.
-5. Hand back the plan path and stop. Execution starts on the operator's explicit go.
+1. 当变更仅涉及一两个文件且方法明显时，跳过该计划。如此说罢，停止。
+2. 根据 `playbooks/prototype.md` 的要求，在编写代码前先解决未解决的问题。仅询问操作员关于无法解决的产品或偏好调用。
+3. 编写计划文件。说明哪些变更、按着陆顺序的 PR 编号以及依赖关系图，该图表明哪些 PR 是独立的并从主干分支分离出来，哪些 PR 等待哪些 PR，以及每个 PR 可能影响的文件。每个 PR 对应一个部分。一个 PR 就是一个变更及其对应的证据（**sequence-verifiable-units** 核心技能）。每个部分都有复选框，用于选择其依赖的内容、编辑的文件、构建的变更、所见结果及其验证。
+4. 仅进行测试不足以完成验证。只有当其单元、实时环境和性能测试箱都通过时，PR才能被验证。每个实时环境箱都会通过具体的场景和通过谓词来驱动真实环境。性能测试箱会指定指标、探针、首先测量的基线值以及失败的编号。如果PR改变了交互方式，需要等待操作员审核后再进行合并。
+5. 归还计划路径并停止。执行将在操作员明确启动时开始。
 
-**Reply:** the plan path, the PR ids with their dependencies and the review-gated set, and what stays unproven.
+**回复：**计划路径、PR ID及其依赖关系以及审查关卡集，以及尚未验证的内容。

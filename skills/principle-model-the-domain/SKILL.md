@@ -1,15 +1,15 @@
 ---
 name: principle-model-the-domain
-description: "Apply when writing stateful logic, or when code branches a lot or repeats a shape assumption across files."
+description: '编写有状态逻辑、处理分支繁多的代码，或多个文件重复依赖同一结构假设时使用。'
 disable-model-invocation: true
 ---
 
-# Model the Domain
+# 模拟领域
 
-Encode the domain in a data structure instead of scattering it across conditionals. The right structure makes invalid states unrepresentable and deletes branches.
+将域名编码到数据结构中，而不是分散在条件语句中。正确的结构可以使无效状态不可表示，并删除不必要的分支。
 
-Reach for a state machine instead of scattered booleans or phase checks, a typed model instead of loose parameters, a map, registry, or discriminated union instead of branching spread across files, a reducer instead of ad hoc mutations, and an index, queue, or normalized collection where the access pattern calls for it.
+采用状态机而非分散的布尔值或相位检查，使用类型化模型而非松散的参数，使用映射、注册表或区分联合而非分散在文件中的分支，使用 reducer 而非临时的变异，以及使用索引、队列或规范化的集合，当访问模式需要时即可使用。
 
-Do not force it. Keep boring code when the shape is clear, local, and unlikely to grow, and distrust an abstraction that adds indirection without removing branches or invalid states.
+不要强行实施。当形状清晰、局部且不太可能增长时，继续编写枯燥的代码；不要信任那种增加了间接性却未消除分支或无效状态的抽象化方案。
 
-The sign that you skipped this: a feature that grows an if/else chain by one more branch, or a second boolean that must stay in sync with the first.
+您跳过的标记：一个使 if/else 链增加一个分支的功能，或者一个必须与第一个保持同步的第二个布尔值。

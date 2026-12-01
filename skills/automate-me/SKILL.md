@@ -1,112 +1,111 @@
 ---
 name: automate-me
-description: "Use for \"automate me\", \"create/update/refresh my -mode skill\", \"turn/capture my preferences or working style into a skill\", or wanting agents to follow how the user works. Drafts or revises a personal -mode skill via create-skill + unslop, optionally pulling fresh evidence from recent transcripts."
+description: '生成或更新个人的 `-mode` 技能，让代理遵循用户的工作方式和偏好。通过 create-skill 与 unslop 起草或修订，可从近期会话记录提取新证据。用于用户要求把自己的工作方式做成技能时。'
 disable-model-invocation: true
 ---
 
-# Automate me
+# 自动执行我
 
-A guided flow for turning the user's working conventions into a skill agents will follow. The output is one `-mode` skill tailored to them (e.g. `jay-mode`, `priya-mode`).
+接下来将引导用户将工作习惯转化为技能代理。输出结果是一个针对他们的 `-mode` 技能（例如 `jay-mode`，`priya-mode`）。
 
-This skill orchestrates three others: an inline mining pass (see step 1), your harness's skill-authoring skill (authoring), and the **unslop** skill (prose discipline). It sequences them. It doesn't replace them.
+此技能协调了另外三个技能：内联挖掘通道（见步骤1）、你的运行环境的技能创作技能（创作）以及**unslop**技能（散文规范）。它将它们排序，但并不替代它们。
 
-The skill-authoring skill is `create-skill` in Cursor (built in) or Anthropic's `skill-creator`. If you have neither, follow the Agent Skills format at agentskills.io. "`create-skill`" below means whichever of these you use.
+技能创作技能为 Cursor（内置）的 `create-skill` 或 Anthropic 的 `skill-creator`。如果你两者都没有，请遵循 agentskills.io 上的 Agent Skills 格式。`create-skill` 表示你使用的其中任何一个。
 
-## Flow
+## 流程
 
-### 0. Check for an existing skill
+### 0. 检查是否存在技能。
 
-Look recursively for `*-mode/SKILL.md` matching the user's handle in your harness's skill folders. In the project: `.cursor/skills/` (Cursor), `.claude/skills/` (Claude Code), `.pi/skills/` (Pi), or `.agents/skills/` (Codex, OpenCode, and others). For the user: `~/.cursor/skills/`, `~/.claude/skills/`, `~/.pi/agent/skills/`, `~/.codex/skills/`, `~/.config/opencode/skills/`, or `~/.agents/skills/`. Mode skills can live in a personal category directory (`<skills>/<handle>/`), not only at the top level. If one exists, confirm intent with your structured-question tool (`AskQuestion` in Cursor, `AskUserQuestion` in Claude Code, `question` in OpenCode) unless they already said "update my skill" or similar:
+递归地查找运行环境技能文件夹中与用户 handle 匹配的 `*-mode/SKILL.md`。在项目中：`.cursor/skills/`（Cursor）、`.claude/skills/`（Claude Code）、`.pi/skills/`（Pi）或 `.agents/skills/`（Codex、OpenCode 等）。对于用户：`~/.cursor/skills/`、`~/.claude/skills/`、`~/.pi/agent/skills/`、`~/.codex/skills/`、`~/.config/opencode/skills/` 或 `~/.agents/skills/`。模式技能可以存在于个人类别目录中（`<skills>/<handle>/`），而不仅仅是顶层。如果存在，请使用结构化问题工具确认意图（在 Cursor 中为 `AskQuestion`，在 Claude Code 中为 `AskUserQuestion`，在 OpenCode 中为 `question`），除非他们已经说“更新我的技能”或类似的话：
 
-- Update the existing skill (default for repeat runs)
-- Start fresh (rare, ask why before doing it)
+- 更新现有技能（重复运行时的默认设置）
+- 全新开始（罕见，执行前请询问原因）
 
-Update mode changes the rest of the flow:
-- Step 1 mines only history since the skill was last edited (`git log -1 --format=%cI <path>`).
-- Step 2 asks what's changed or missing, not what to capture from zero.
-- Step 4 edits the existing file in place. Preserve sections the user hasn't contradicted. Revise ones with new evidence. Add new sections only for genuinely new rules.
+更新模式会改变流程的其余部分：
+- 步骤1仅挖掘该技能上次编辑以来的历史记录（`git log -1 --format=%cI <path>`）。
+- 第二步询问发生了什么变化或缺失了什么，而不是从零开始要捕获什么。
+- 第4步会直接编辑现有文件。保留用户未违反的部分。根据新证据修改已有部分。仅针对真正新增的规则添加新部分。
 
-### 1. Mine their history
+### 1. 挖掘他们的历史
 
-Locate the active workspace's transcripts before fanning out. Use only that workspace's directory. Don't glob across every project's directory. That crosses workspace boundaries and reads private chats from unrelated projects. Where they live depends on your harness:
+在展开之前，找到当前工作区的转录文本。仅使用该工作区的目录。不要跨所有项目的目录进行搜索。那样会跨越工作区边界，并读取与无关项目的私密聊天内容。它们存储的位置取决于你的工具集。
 
-- **Cursor:** the system prompt names the workspace's `agent-transcripts/` directory under `~/.cursor/projects/`.
-- **Claude Code:** `~/.claude/projects/<slug>/*.jsonl`, where `<slug>` is the workspace path with every character that isn't a letter or digit turned into "-".
-- **Pi:** `~/.pi/agent/sessions/--<slug>--/*.jsonl`, where `<slug>` is the workspace path with the leading slash dropped and each "/" turned into "-".
-- **Codex:** `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`. Keep only files whose first line has `payload.cwd` equal to the workspace path.
-- **Other harnesses:** the harness's session directory for this workspace.
+- **Cursor：**系统提示指定了工作空间下的`agent-transcripts/`目录，位于`~/.cursor/projects/`中。
+- **Claude Code:**`~/.claude/projects/<slug>/*.jsonl`，其中 `<slug>` 是工作空间路径，所有非字母或数字字符均被转换为“-”。
+- **Pi:**`~/.pi/agent/sessions/--<slug>--/*.jsonl`，其中 `<slug>` 是工作空间路径，其中的斜杠被去除，每个“/”都转换为“-”。
+- **Codex:**`~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`. 仅保留首行包含 `payload.cwd` 等于工作空间路径的文件。
+- **其他运行环境：**该运行环境对本工作区的目录。
 
-Survey recent agent conversations within that scope for recurring patterns. Run multiple parallel subagents across slices of history (e.g. last 2-4 weeks, split into 3 slices so each has enough material). Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill. Each slice mining subagent reads transcripts from the workspace-scoped path the parent provides, looks for the signals below, and returns a short structured list of patterns it saw with evidence pointers. Default signals worth hunting:
+在该范围内调查最近的代理对话，寻找重复模式。在历史的不同时间段（例如过去2-4周）中运行多个并行子代理，将历史分为3个时间段，以便每个时间段都有足够的数据。根据**poteto-mode**技能中的“子代理”部分，选择每个子代理的推理级别来执行该任务。每个时间段下的子代理会读取父代理提供的工作空间范围内的记录，查找以下信号，并返回一个包含所发现模式及证据指针的简短结构化列表。值得搜索的默认信号：
 
-- Response preferences (length, tone, format, "dumb it down" corrections)
-- Delegation habits (subagents, models, specialized workflows, parallelism)
-- Verification posture (what "done" means, unit tests vs live repro, reviewers)
-- Code and prose discipline (style, principles cited, lint/format tools)
-- Process conventions (worktrees, commits, PRs, review/merge tooling)
-- Meta preferences (fixing skills mid-task, proposing new ones)
+- 响应偏好（长度、语气、格式、“简化”修正）
+- 委派习惯（子代理、模型、专业工作流、并行处理）
+- 验证姿态（“完成”的含义、单元测试与实际复现、审核人）
+- 代码和文风规范（风格、引用原则、lint/format 工具）
+- 流程规范（工作树、提交、PR、review/merge 工具）
+- Meta偏好设置（在任务中修复技能，提出新技能）
 
-Cross-check across slices before elevating a signal. Patterns seen in 2+ slices are high-confidence. Lone signals are weak and usually get dropped.
+在提升信号之前，需跨切片进行交叉验证。在2个以上切片中看到的模式具有较高的可信度。孤立的信号则较弱，通常会被忽略。
 
-### 2. Ask the user directly
+### 2. 直接询问用户
 
-Mining misses intent that hasn't come up yet. Use your structured-question tool (structured multi-choice: `AskQuestion` in Cursor, `AskUserQuestion` in Claude Code, `question` in OpenCode) rather than asking the user to type from scratch. If your harness has none, ask in chat with numbered options.
+挖掘尚未出现的意图。使用结构化问题工具（在 Cursor 中使用结构化多选：`AskQuestion`，在 Claude Code 中使用 `AskUserQuestion`，在 OpenCode 中使用 `question`），而不是让用户从头开始输入。如果您的运行环境没有这种工具，请在聊天中列出编号选项进行提问。
 
-Shape: one or two questions with 4-6 options each, multi-select (`allow_multiple: true` in Cursor) for category questions. Start broad ("Which areas matter most?"), then follow up on selected areas with specific options. After the structured rounds, one free-form chat question catches anything the options missed.
+形式：每个包含4-6个选项的一到两个问题，类别问题支持多选（`allow_multiple: true`在Cursor中）。先广泛提问（“哪些领域最为重要？”），然后针对选定的领域提供具体选项。在结构化轮次之后，有一个自由形式的聊天问题来补充选项遗漏的内容。
 
-Don't dump 20 questions.
+不要生成 20 个问题。
 
-### 3. Cluster findings
+### 3. 集群发现结果
 
-Group the combined signals into sections. Common ones (use only what applies):
+将合并的信号分组到不同的部分。对于常见的信号（仅使用适用的部分）：
 
-- **Response style**: length, tone, format.
-- **Autonomy**: how much to do without asking, MCP tool use.
-- **Understand first**: which skills to reach for when scoping or investigating a change.
-- **Subagents**: default, parallelism, model-to-task, specialized workflows.
-- **Prose / code discipline**: principles, lint tools, style guides.
-- **Review and verify**: repro posture, verification skills, live-testing tools.
-- **Process**: git worktrees, commits, PRs, review/merge tooling.
-- **Skills**: skill-authoring habits, fix-the-skill-first, proposing new skills.
+- **响应风格**：长度、语气、格式。
+- **自主性**：不询问的情况下完成的工作量，MCP工具使用。
+- **首先理解**：在规划或调查变更时应关注哪些技能。
+- **子代理**：默认、并行、任务模型、专用工作流。
+- **Prose / 代码规范**：原则、lint 工具、风格指南。
+- **审核并验证**：重现姿态、验证技能、实时测试工具。
+- **处理**：git工作树、提交、PRs、review/merge工具。
+- **技能**：技能创作习惯、优先修复技能、提出新技能。
 
-The **poteto-mode** skill shows the shape. Read it for granularity. Don't copy its content. The user's rules are not the same as poteto-mode's.
+**poteto-mode** 技能展示了形状。阅读它以了解其细节。不要复制其内容。用户的规则与 poteto-mode 的不同。
 
-### 4. Draft the skill
+### 4. 起草技能
 
-Use your skill-authoring skill (`create-skill`) to author the skill. Placement:
+使用你的技能创作能力（`create-skill`）来创作该技能。放置位置：
 
-- Path: preserve an existing mode skill's category. For a new mode, use `<skills>/<handle>/<handle>-mode/SKILL.md` when the repo has an established personal category for that handle. Otherwise default to `<skills>/<handle>-mode/SKILL.md` in the project, or the user-level skill folder if the user prefers a personal skill. `<skills>` is your harness's skill folder from step 0.
-- Handle: the user's first name or chosen identifier.
-- Frontmatter `description`: trigger on their name + `/<handle>-mode` + "work in their style", not on generic keywords like "write code" or "review PR".
-- Frontmatter formatting: follow `create-skill`'s YAML rules. Keep `description` as one YAML scalar. Quote it or use `description: >-` with indented continuation lines when punctuation or wrapping requires it.
-- Frontmatter `disable-model-invocation: true` by default. Opt out only if the user explicitly wants their mode to apply on every turn.
+- 路径：保留现有模式技能的类别。对于新模式，如果仓库为该处理程序已有一个固定的个人类别，则使用 `<skills>/<handle>/<handle>-mode/SKILL.md`；否则，在项目中默认使用 `<skills>/<handle>-mode/SKILL.md`，如果用户偏好个人技能，则使用用户级技能文件夹。`<skills>` 是步骤 0 中运行的技能文件夹。
+- Handle：用户的名字或选择的标识符。
+- Frontmatter `description`：触发条件为他们的名字 + `/<handle>-mode` + “以他们的风格工作”，而不是像“写代码”或“审查 PR”这样的通用关键词。
+- 前言格式：遵循 `create-skill` 的 YAML 规则。将 `description` 作为一个 YAML 标量。当需要标点符号或换行时，请使用引号或 `description: >-` 并采用缩进续行。
+- 默认情况下为 Frontmatter `disable-model-invocation: true`。仅当用户明确希望其模式在每轮游戏中生效时才取消此选项。
 
-### 5. Iterate on prose
+### 5. 对散文进行迭代修改
 
-Apply the **unslop** skill and `create-skill`'s writing guidelines to every line.
+将 **unslop** 技能和 `create-skill`的写作指南应用于每一行。
 
-Show the draft to the user and take feedback. Expect multiple iterations. Cut ruthlessly. A mode skill is not a manual.
+向用户展示草稿并获取反馈。预计需要多次迭代。要果断剪裁。模式技能不是手动操作。
 
-### 6. Land it
+### 6. 着陆
 
-Work in a worktree off main. Commit and open a PR. Don't push to main directly.
+在主干之外的工作树中进行工作。提交并打开一个 PR。不要直接推送到主干。
 
-## Guardrails
+## 护栏
 
-- **Don't overfit to one conversation.** A preference stated once and contradicted another time is noise. Require multiple instances before codifying it.
-- **Don't be clever.** Restating other skills' contents, inventing metaphors, or writing "poetic" prose for an agent reader is cost without benefit. Keep it operational.
-- **Reference, don't inline.** Other skills the user relies on should appear as path references, not pasted excerpts. Same for any principle docs they maintain elsewhere.
-- **Keep sections minimal.** Only add a section if the user has a specific, non-default rule there. "Communicate clearly" is not a section. "Short paragraphs. Tables when comparing options. Bullets only when items are genuinely parallel." is.
-- **Name conventions generic.** Use "the user" or "the human" in imperatives, not the author's first name.
-- **Don't force symmetry.** If a user has no process rules worth writing down, skip the Process section entirely.
+- **不要过度拟合某一次对话。**一次声明、另一次又矛盾的偏好是噪音。需要多次出现才能将其编码。
+- **别耍花招。**重新阐述其他技能的内容、编造比喻，或为代理读者撰写“诗意”的文笔，既无必要收益又无实际价值。保持其功能性即可。
+- **参考内容，不要内联。**用户依赖的其他技能应作为路径引用显示，而不是粘贴的摘录。他们维护的其他原则文档也需如此。
+- **保持部分最小化。**只有当用户有特定的非默认规则时才添加部分。“清晰沟通”不属于部分。“短段落。比较选项时使用表格。只有当项目真正平行时才使用项目符号。”属于部分。
+- **名称约定通用。**在命令中应使用“用户”或“人类”，而非作者的名字。
+- **不要强制对称化。**如果用户没有值得记录的过程规则，则完全跳过“过程”部分。
 
-## Evaluation
+## 评估
 
-A `-mode` skill is subjective output. A `create-skill`-style test/iterate benchmark loop isn't useful here. Vibe-check with the user: does it read like them? Did it miss anything? Then ship.
+`-mode` 技能是主观输出。在这里，`create-skill`-styletest/iterate 基准测试循环没有用。与用户进行情感检查：是否符合他们的需求？是否遗漏了什么？然后发布。
 
-Run a description-optimization loop only if the skill's trigger accuracy turns out to be a problem in practice.
+仅在该技能的触发精度在实际使用中出现问题时，才运行描述优化循环。
 
-## When not to use
+## 何时不使用
 
-- User wants a task-specific skill (not working conventions): `create-skill` alone, no mining required.
-- User wants to capture one narrow workflow (e.g. "how I write commit messages"). That's a regular skill, not a mode skill.
-
+- 用户希望拥有特定任务的技能（非常规功能）：仅使用 `create-skill`，无需进行挖掘。
+- 用户希望捕获一个特定的工作流程（例如“我如何编写提交消息”）。这是一个常规技能，而非模式技能。

@@ -1,25 +1,25 @@
-### Eval
+### 评估（Eval）
 
-**You own the experiment design. Plan, blind, run, synthesize.**
+**你拥有实验设计。规划、盲测、运行、合成。**
 
-**Non-negotiables for blinding:**
+**不可协商的遮蔽条件：**
 
-- No `eval`, `test`, `judge`, `experiment`, `rubric`, `score`, `compare`, `benchmark`, `candidate`, or `arena` in any directory, file, or prompt the candidate sees.
-- The candidate prompt looks like an organic user request. State the goal, not the meta.
-- No chain-eliciting cues. Don't ask the candidate to list which skills, principles, or files they applied. Ask for design notes generally and grade chain-following from code shape, not self-report.
-- Sanitize directory and slug names. Use project-shaped names a user might pick.
-- Don't tell the candidate other candidates exist.
-- The judge can know it's judging but sees outputs by sanitized label only, never by model name.
-- Comparing two variants: one judge scores both sets in a single pass on one scale, blind to which set each came from.
+- 任何目录、文件或候选者看到的提示中均不得出现 `eval`、`test`、`judge`、`experiment`、`rubric`、`score`、`compare`、`benchmark`、`candidate` 或 `arena`。
+- 该候选提示词看起来像是自然用户请求。说明目标，而非元信息。
+- 没有引发链条的提示。不要要求候选人列出他们应用了哪些技能、原则或文件。通常要求提供设计笔记，并根据代码结构来评估链条的遵循情况，而不是依赖自我报告。
+- 对目录和 slug 名称进行消毒处理。使用用户可能选择的类似项目的名称。
+- 不要告诉候选人其他候选人存在。
+- 法官可以知道这是在进行评判，但只能看到经过清理标签后的输出结果，而看不到模型名称。
+- 比较两种变体：一名评委用同一标准一次性评分两套，且不知道哪套来自哪个来源。
 
-**Steps:**
+**步骤：**
 
-1. **Frame.** State what variant is under test and what behavior counts as success. Write the rubric (3-6 concrete criteria) for the judge only. Hold it back from candidates.
-2. **Set up sanitized environments.** Per-candidate working dir with the variant in place. Plant any context an organic task would have: a project skeleton, the skills the candidate would naturally read.
-3. **Author one organic prompt.** What a user would type. No leakage of what's being measured.
-4. **Spawn N parallel candidates** on different models per the **arena** skill's Phase B. Each works in its own sanitized dir. Same prompt to each. Pick each subagent's reasoning level for the job, per the Subagents section. An agent that only dispatches, polls, or packs results runs on `claude-opus-5-5-medium-fast`.
-5. **Spawn one blinded judge** on a different model family per the **arena** skill's Phase C. Judge sees outputs by sanitized label and the rubric, never a model name.
-6. **Verify the chain from transcripts, not self-report.** Read each candidate's local transcript in the active workspace's session directory (in Cursor, the `agent-transcripts/` directory the system prompt names. Other harnesses: see **Harness** in SKILL.md). Do not glob across every project's directory. That crosses workspace boundaries and reads private chats from unrelated projects. Look at which files each candidate actually opened. Grade chain-following from the files it really read plus the shape of the code, never from the candidate's own claims.
-7. **Read every candidate output yourself** end to end. Compare to the judge's verdict. Disagreement means a model is biased or the rubric is ambiguous. Synthesize.
+1. **帧。**说明正在测试的变体以及什么行为算作成功。仅为评委编写评分标准（3-6条具体标准）。不要向考生透露。
+2. ** 设置消毒环境。** 为每个候选人配置包含变体的工作目录。添加有机任务应有的上下文：项目框架、候选人自然会学习的技能。
+3. ** 使用自然提示。** 用户会输入的内容。不得泄露测量内容。
+4. **并行启动 N 个候选代理。** 按 **arena** 技能的阶段 B 使用不同模型。每个代理在单独的目录里工作，目录名不暴露模型。给所有代理相同的提示。根据“子代理”一节按任务选择推理级别。仅做任务分派、轮询或结果打包的代理使用 `claude-opus-5-5-medium-fast`。
+5. **启动一名盲评者。** 按 **arena** 技能的阶段 C 使用不同系列的模型。评委只看用匿名标签标识的产物及评分标准，看不到模型名。
+6. ** 验证来自转录文本的链条，而非自我报告。** 在活动工作区的会话目录中读取每位候选人的本地转录文本（在 Cursor 中，系统提示词位于 `agent-transcripts/` 目录中。其他运行环境：请参阅 **Harness** 在 SKILL.md）。不要跨所有项目目录进行全局搜索。这会跨越工作区边界，并读取无关项目的私有聊天内容。查看每位候选人实际打开的文件。根据他们实际读取的文件以及代码结构来评估链条遵循情况，而不是依据候选人自己的说法。
+7. ** 亲自阅读每个候选输出** 逐段对比。与评委的裁决进行比较。若存在差异，说明模型存在偏见或评分标准模糊不清。进行综合分析。
 
-**Reply:** variant under test, rubric, per-candidate notes, judge's verdict, your synthesis, and a recommendation for whether to promote the variant.
+**回复：** 待测试的变体、评分标准、每位候选人的备注、评委的裁决、你的总结，以及关于是否推广该变体的建议。

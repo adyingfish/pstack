@@ -1,16 +1,16 @@
 ---
 name: principle-test-behavior-not-implementation
-description: "Apply when you write, change, or keep a test. Assert what the code's users can observe, so that the test fails when that behavior breaks and keeps passing when only the internals change."
+description: '编写、改动或保留测试时使用。断言使用者可观察的行为，保证该行为损坏时测试失败，仅内部实现变化时仍然通过。'
 disable-model-invocation: true
 ---
 
-# Test Behavior, Not Implementation
+# 测试行为，而非实现
 
-A test is a claim about what users of the code can observe through its interface: return values, errors, state they can read back, and effects on outside systems. Private helpers, internal call order, and intermediate data are implementation.
+测试是对代码使用者通过其界面所能观察到的内容的断言：返回值、错误、可读取的状态以及对外部系统的影响。私有辅助工具、内部调用顺序和中间数据都是实现部分。
 
-Judge each test against two imagined edits:
+针对每个测试进行如下两种假设的修改评估：
 
-- **Break the behavior** (a wrong value, a skipped or doubled effect). If the test still passes, it proves nothing. The usual causes are a loose assertion, an expected value computed by the code under test, and an assertion on data the test built itself.
-- **Change the internals** and keep every observable result. If the test fails, it is pinned to the implementation.
+- ** 破坏行为**（错误的值、跳过或重复的效果）。如果测试仍然通过，则证明不了什么。常见的原因包括断言不够严格、测试中的代码计算出的预期值，以及测试自身构建的数据上的断言错误。
+- **更改内部设置**并保留所有可观察的结果。如果测试失败，则将其固定到实现中。
 
-Keep a test that catches the first edit and survives the second. Rewrite or delete the rest. Drive the code through its public interface with a concrete input, and derive the expected value from the requirement. What an external service receives is behavior. A call to an internal helper is not. Pair "this never happens" with a case where it does happen. Assert the error type that callers branch on, not the message.
+保留一个能够捕获第一次编辑且能存活第二次编辑的测试。重写或删除其余部分。通过具体的输入驱动代码通过其公共接口，并从需求中推导出预期值。外部服务接收的是行为，而调用内部辅助函数则不是。将“这种情况从未发生”与确实发生的情况配对。断言调用者分支的错误类型，而不是错误信息。

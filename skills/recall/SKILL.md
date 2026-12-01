@@ -1,41 +1,41 @@
 ---
 name: recall
-description: "Reconstruct your recent working context from your own chat history, live state, and the shared record (user reports, prior fixes, incidents), then hand back a tight current-state brief. Use for 'recall my work on X', 'catch me up', 'what have I been working on', 'where did I leave off', before starting or resuming work."
+description: '从自己的会话历史、当前状态和共享记录（用户报告、历史修复及故障记录）恢复近期工作背景，给出简明且有细节的现状说明。用于用户要求回顾某项工作或在开始、接续工作前想知道做到哪里时。'
 disable-model-invocation: true
 ---
 
-# Recall
+# 召回
 
-**Before you start or resume work, you rebuild the user's recent working context and hand back a tight capsule of where things stand now and what to do next.**
+**在开始或继续工作之前，您需要重建用户的近期工作环境，并反馈当前状况及下一步行动的指导。**
 
-Keep it tight and on-topic. Read only what the in-scope threads need, then stop.
+保持内容紧扣主题。只阅读与当前讨论相关的帖子内容，然后停止阅读。
 
-Your context lives in two records. Your own chat history holds what you did and decided. The shared record holds everything that happened around the same code under other names: the symptoms users keep reporting, the fixes that shipped and got reverted, the errors still firing in prod. That second record lives in source control, the issue tracker, chat and issue channels, long-form docs, and error tracking. A feature with a long bug tail keeps most of its story there, so don't reconstruct it from your transcripts alone.
+您的上下文存在于两个记录中。您自己的聊天记录记录了您所做的操作和决定。共享记录则记录了相同代码在不同名称下发生的一切：用户报告的症状、已发布并被回退的修复方案、仍在生产环境中出现的错误。第二个记录存在于源代码控制、问题跟踪器、聊天和问题频道、长文档以及错误跟踪中。具有长期缺陷问题的功能大部分信息都保存在那里，因此不要仅从您的记录中重建它。
 
-Transcripts live where your harness keeps them. Each file is JSONL. Find the active workspace's directory for your harness. If you can't tell which harness you are, check which of these exist for this workspace:
+转录内容保存在运行环境内。每个文件都是 JSONL 格式。找到您运行环境对应的活动工作区目录。如果您无法判断自己使用的是哪个运行环境，请检查该工作区存在哪些运行环境：
 
-- **Cursor:** `~/.cursor/projects/<slug>/agent-transcripts/<uuid>/<uuid>.jsonl`. `<slug>` is the workspace path with the leading slash dropped and each "/" turned into "-" (`/Users/you/proj` becomes `Users-you-proj`).
-- **Claude Code:** `~/.claude/projects/<slug>/<session-id>.jsonl`. `<slug>` is the workspace path with every character that isn't a letter or digit turned into "-" (`/Users/you/proj` becomes `-Users-you-proj`).
-- **Pi:** `~/.pi/agent/sessions/--<slug>--/<timestamp>_<id>.jsonl`. `<slug>` is the workspace path with the leading slash dropped and each "/" turned into "-" (`--Users-you-proj--`).
-- **Codex:** `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`, not grouped by workspace. Keep only files whose first line has `payload.cwd` equal to the workspace path.
-- **OpenCode:** `~/.local/share/opencode/storage/`. Sessions are JSON files under `session/<project-id>/`, with their messages under `message/` and `part/`.
+- **Cursor：**`~/.cursor/projects/<slug>/agent-transcripts/<uuid>/<uuid>.jsonl`。`<slug>`是去掉了前导斜杠且每个“/”都转换为“-”的工作空间路径（`/Users/you/proj`变为`Users-you-proj`）。
+- **Claude Code:**`~/.claude/projects/<slug>/<session-id>.jsonl`. `<slug>` 是工作空间路径，其中所有非字母或数字字符均被转换为“-”（`/Users/you/proj` 变为 `-Users-you-proj`）。
+- **Pi:**`~/.pi/agent/sessions/--<slug>--/<timestamp>_<id>.jsonl`. `<slug>` 是工作空间路径，其中的前导斜杠被移除，每个“/”都转换为“-” (`--Users-you-proj--`)。
+- **Codex:**`~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`，未按工作空间分组。仅保留首行包含 `payload.cwd` 等于工作空间路径的文件。
+- **OpenCode:**`~/.local/share/opencode/storage/`。会话是位于 `session/<project-id>/` 下的 JSON 文件，其消息分别位于 `message/` 和 `part/` 下。
 
-1. Classify, then route. One specific prior chat to resume is the `session-pickup` playbook, not this. Turning habits into a durable skill is `automate-me`. A human-readable summary of your work is a different task. Recall loads working context across recent chats before you act. If the user already gave you a full state capsule (paths, branch, the change), use it and skip the mining.
-2. Lock the scope before searching. Pin the window ("recent" is a real range, default the last 7 days), the topic if named, and the workspace (default the active one. Never read another project's transcripts without being asked). State the scope back. Never quietly turn "all" into "recent N".
-3. Fan out across your chat history. Spawn parallel subagents on a fast, cheap model, each taking a slice of the corpus. Tell every subagent to order candidates by real modification time (`ls -t`) and never by UUID name, grep the topic first and then read only the matching chats and only their relevant regions, and skip the current chat plus obvious noise (subagent, eval, and test chats). Each returns the same schema, one block per chat: topic, the user's goal, decisions, open threads, struggles and corrections, and artifacts (PRs, tickets, branches), each citing the chat UUID. For one or two chats, skip the fan-out and search directly. The raw transcripts stay in the subagents. The main thread gets only their findings. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
-4. Sweep the shared record whenever the topic names a feature, file, subsystem, area, or bug. This is the default, not a judgment call, and "my work on X" does not exempt it. Spawn one investigator subagent per source, in agent mode because readonly strips MCP access, and ask each "what's the current state, what's been tried and didn't hold, and what are users still reporting". Run them in parallel with the chat-history mining. Null results are findings. Skip an unavailable MCP and say so. Fold what comes back into the brief. Skip this step only for pure activity recall with no named target ("what did I do this week"), where your own history and live state are the entire answer.
-5. Verify against live state. Take the PRs, branches, and tickets that the mining and the sweep surfaced and check them with `git` and `gh`. When the answer hinges on what an agent actually did (the tools it ran, files it read, errors it hit), read the full transcript, not just a trimmed local copy.
-6. Write the brief to the contract below. Group by thread. Stay on the named topic.
+1. 分类后路由。需要继续的特定先前聊天是`session-pickup`操作手册，而不是这个。将习惯转化为持久技能是`automate-me`。对你工作的可读摘要是另一项任务。在行动之前，回顾最近聊天中的工作上下文。如果用户已经给出了完整的状态摘要（路径、分支、变更），请使用它并跳过挖掘。
+2. 搜索前锁定范围。固定窗口范围（“最近”是一个真实的范围，默认为过去7天），固定主题名称，以及工作空间（默认为当前活动的工作空间。未经允许，切勿阅读其他项目的转录文本）。再次说明范围。切勿悄悄将“全部”改为“最近N天”。
+3. 在聊天记录中扩散。在快速且廉价的模型上生成平行子代理，每个子代理负责处理一部分数据。告诉每个子代理按实际修改时间进行排序（`ls -t`），而不是按UUID名称排序。先搜索主题，然后仅读取匹配的聊天记录及其相关区域，跳过当前聊天以及明显的噪声（子代理、评估和测试聊天）。每个子代理返回相同的格式，每个聊天记录一个块：主题、用户的目标、决策、开放线程、困难和修正，以及工件（PR、工单、分支），并注明聊天UUID。对于一两个聊天记录，跳过扩散操作，直接进行搜索。原始记录保留在子代理中。主线程仅获取它们的发现结果。根据**poteto-mode**技能中的“子代理”部分，选择每个子代理的推理级别来完成任务。
+4. 每当主题提到功能、文件、子系统、区域或错误时，扫描共享记录。这是默认设置，并非用户自行判断，而“我在X上的工作”并不免除此要求。在代理模式下，每个源点生成一个子代理，因为只读模式会剥夺MCP访问权限，并询问每个子代理：“当前状态如何？尝试过但未成功的方法有哪些？用户仍报告了什么问题？”将这些操作与聊天记录挖掘并行进行。没有结果即为未发现。如果某个MCP不可用，则说明跳过。将反馈的内容整合到总结中。仅当纯粹是回忆活动且没有指定目标（“这周我做了什么”）时，才跳过此步骤，此时您自己的历史和实时状态就是全部答案。
+5. 与实时状态进行验证。获取 mining 和 sweep 发现的 PR、分支和工单，并与 `git` 和 `gh` 进行核对。当答案取决于代理实际执行的操作（运行的工具、读取的文件、触发的错误）时，请阅读完整的记录，而不仅仅是裁剪后的本地副本。
+6. 请撰写以下合同的简要内容。按主题分组。保持与指定主题相关。
 
-## Output contract
+## 输出合同
 
-Lead with the capsule, then the thread status, then the problems, then the next move. Deeper detail goes below or gets cut.
+先处理胶囊，然后是线程状态，接着是问题，最后才是下一步行动。更详细的细节则放在下面或被省略。
 
-- **Capsule.** At most 5 bullets. What this work is and where it stands overall.
-- **Threads.** One line each, prefixed with exactly one status tag: `[merged #N]`, `[open PR #N]`, `[in flight <branch>]`, `[verified, uncommitted]`, `[reverted #N]`, or `[planned, not started]`. A thread with no tag is not done yet, so tag it.
-- **Problems.** At most 5, the recurring ones. Include the symptoms users keep reporting and any fix that shipped and was reverted, so the next attempt starts where the last one failed.
-- **Next move.** The single most useful next action, concrete.
+- **胶囊。**最多5发子弹。这项工作的内容及其整体地位。
+- **线程。**每条一条线，前缀为恰好一个状态标签：`[merged #N]`、`[open PR #N]`、`[in flight <branch>]`、`[verified, uncommitted]`、`[reverted #N]` 或 `[planned, not started]`。没有标签的线程尚未完成，请为其添加标签。
+- **问题。**最多5个，包括重复出现的问题。包含用户持续报告的症状以及已发布并被回退的修复方案，以便下一次尝试从上次失败的地方开始。
+- **下一步行动。**最实用的下一步操作是混凝土。
 
-An adjacent feature or ticket stays out unless it blocks this one. When the capsule and thread lines outgrow a screen, cut detail before you cut threads. Write the brief through the **unslop** skill, cite chat findings by UUID and shared-record findings by their source (PR #, ticket ID, chat permalink, error-tracker issue), and sanitize private context before any public output.
+相邻的功能或工单不会受到影响，除非它阻挡了当前功能。当胶囊和线程超出屏幕范围时，请在切割线程之前先切割细节。通过 **unslop** 技能撰写简要说明，按 UUID 引用聊天发现，按来源引用共享记录发现（PR #、工单 ID、聊天永久链接、错误追踪器问题），并在任何公开输出之前清理私有上下文。
 
-**Reply:** the brief, to the contract above.
+**回复：**上述合同的摘要。

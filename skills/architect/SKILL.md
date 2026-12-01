@@ -1,11 +1,11 @@
 ---
 name: architect
-description: "Sketch types, signatures, and module structure before code, then stay in the loop while implementation fills in. Use for /architect, 'architect this', 'design this', or non-trivial work where jumping to code would lock in the wrong shape."
+description: '先梳理类型、函数签名和模块结构，再随实现调整设计。用于 /architect、用户要求设计方案，或直接写代码容易让复杂任务过早定型的场景。'
 disable-model-invocation: true
 ---
 
-# Architect
+# 建筑师
 
-Before writing code, trace every system the change touches, then sketch two different shapes for it (types, signatures, module boundaries) and pick the one where each piece of state has one owner, each task has one way to do it, and callers need to know least. Redesign instead of patching if workarounds repeat.
+在编写代码之前，追踪每个受更改影响的系统，然后为其勾勒出两种不同的结构（类型、签名、模块边界），并选择一种结构，使得每个状态都有唯一的拥有者，每个任务都有唯一的处理方式，且调用者需要了解最少的信息。如果变通方案重复出现，则进行重新设计而非修补。
 
-For a large or contested design, run the **arena** skill instead of sketching alone.
+对于大型或复杂的设计，请运行 **arena** 技能，而不是单独绘制草图。
